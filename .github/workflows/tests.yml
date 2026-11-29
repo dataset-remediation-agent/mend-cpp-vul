@@ -1,0 +1,21 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    container: gcc:13
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libpq-dev libmariadb-dev libmariadb-dev-compat libsqlite3-dev libcurl4-openssl-dev libboost-dev libssl-dev >/dev/null && make"
+      - name: Run unit tests
+        run: "make test"
