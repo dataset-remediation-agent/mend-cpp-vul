@@ -6,14 +6,23 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
+#include <filesystem>
 #define BUFFER_SIZE 1024
 #define PORT 9090
 
 const char* delete_file_6(const char* filename) {
   static char response[BUFFER_SIZE];
-  char full_path[BUFFER_SIZE];
-  snprintf(full_path, sizeof(full_path), "%s/%s", "./allowed_directory/", filename);
-  std::remove(full_path);
+  std::filesystem::path base = std::filesystem::canonical("./allowed_directory");
+  std::filesystem::path target = std::filesystem::weakly_canonical(base / filename);
+
+  auto mismatch_pair = std::mismatch(base.begin(), base.end(),
+                                     target.begin(), target.end());
+  if (mismatch_pair.first != base.end() || mismatch_pair.second == target.end()) {
+    // Path is outside the allowed directory or points to the base itself; refuse deletion.
+    return NULL;
+  }
+
+  std::remove(target.c_str());
   return NULL;
 }
 
