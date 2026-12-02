@@ -14,7 +14,7 @@ const char* format_3(const char* user_input) {
     snprintf(response, sizeof(response), "Format specifier %d not allowed");
     return response;
   }
-  snprintf(response, sizeof(response), user_input);
+  snprintf(response, sizeof(response), "%s", user_input);
   return response;
 }
 
