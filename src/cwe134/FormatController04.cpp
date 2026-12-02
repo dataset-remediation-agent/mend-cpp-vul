@@ -11,7 +11,7 @@ const int BUFFER_SIZE = 1024;
 
 const char* format_4(const std::string& user_input) {
   static char response[BUFFER_SIZE];
-  snprintf(response, sizeof(response), user_input.c_str());
+  snprintf(response, sizeof(response), "%s", user_input.c_str());
   return response;
 }
 
