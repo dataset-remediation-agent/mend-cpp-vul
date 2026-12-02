@@ -3,12 +3,27 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
+#include <limits.h>
 
 #define BUFFER_SIZE 1024
 #define PORT 9090
 
 const char* delete_file_1(const char* filename) {
-    remove(filename);
+    char base_resolved[PATH_MAX];
+    if (realpath("./allowed_directory", base_resolved) == NULL) {
+        return NULL;
+    }
+    char resolved[PATH_MAX];
+    char full_path[PATH_MAX];
+    snprintf(full_path, sizeof(full_path), "%s/%s", base_resolved, filename);
+    if (realpath(full_path, resolved) == NULL) {
+        return NULL;
+    }
+    size_t n = strlen(base_resolved);
+    if (strncmp(resolved, base_resolved, n) != 0 || resolved[n] != '/') {
+        return NULL;
+    }
+    remove(resolved);
     return NULL;
 }
 
