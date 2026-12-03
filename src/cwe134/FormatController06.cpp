@@ -15,7 +15,7 @@ const char* format_6(const std::string& user_input) {
     snprintf(response, sizeof(response), "Format specifier %d not allowed");
     return response;
   }
-  snprintf(response, sizeof(response), user_input.c_str());
+  snprintf(response, sizeof(response), "%s", user_input.c_str());
   return response;
 }
 
