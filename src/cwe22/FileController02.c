@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
@@ -11,7 +12,29 @@ const char* delete_file_2(const char* filename) {
   if(filename == NULL || strlen(filename) == 0) {
     return "Invalid filename (empty)";
   }
-  remove(filename);
+
+  char *base = realpath(".", NULL);
+  if (base == NULL) {
+    return "Unable to resolve base directory";
+  }
+
+  char *resolved = realpath(filename, NULL);
+  if (resolved == NULL) {
+    free(base);
+    return "Invalid filename (unresolvable)";
+  }
+
+  size_t base_len = strlen(base);
+  if (strncmp(resolved, base, base_len) != 0 || resolved[base_len] != '/') {
+    free(base);
+    free(resolved);
+    return "Invalid filename (outside base directory)";
+  }
+
+  remove(resolved);
+
+  free(base);
+  free(resolved);
   return NULL;
 }
 
