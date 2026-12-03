@@ -10,7 +10,7 @@
 
 const char* format_1(const char* user_input) {
   static char response[BUFFER_SIZE];
-  snprintf(response, sizeof(response), user_input);
+  snprintf(response, sizeof(response), "%s", user_input);
   return response;
 }
 
