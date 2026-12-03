@@ -14,7 +14,7 @@ const char* format_2(const char* user_input) {
     snprintf(response, sizeof(response), "Input too long");
     return response;
   }
-  snprintf(response, sizeof(response), user_input);
+  snprintf(response, sizeof(response), "%s", user_input);
   return response;
 }
 
