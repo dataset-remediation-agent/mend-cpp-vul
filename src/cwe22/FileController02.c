@@ -3,15 +3,37 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
+#include <limits.h>
 
 #define BUFFER_SIZE 1024
 #define PORT 9090
 
 const char* delete_file_2(const char* filename) {
-  if(filename == NULL || strlen(filename) == 0) {
+  static char response[BUFFER_SIZE];
+  char base_resolved[PATH_MAX];
+  char resolved[PATH_MAX];
+
+  if (filename == NULL || strlen(filename) == 0) {
     return "Invalid filename (empty)";
   }
-  remove(filename);
+
+  if (realpath("./", base_resolved) == NULL) {
+    return "Base directory not accessible";
+  }
+
+  if (realpath(filename, resolved) == NULL) {
+    return "File not found";
+  }
+
+  size_t n = strlen(base_resolved);
+  if (strncmp(resolved, base_resolved, n) != 0 || resolved[n] != '/') {
+    return "Unauthorized path";
+  }
+
+  if (remove(resolved) != 0) {
+    return "Deletion failed";
+  }
+
   return NULL;
 }
 
