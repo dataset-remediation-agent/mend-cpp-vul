@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
@@ -10,8 +12,25 @@
 const char* delete_file_3(const char* filename) {
   static char response[BUFFER_SIZE];
   char full_path[BUFFER_SIZE];
+  char resolved_base[PATH_MAX];
+  char resolved_path[PATH_MAX];
+
+  if (realpath("./allowed_directory/", resolved_base) == NULL) {
+    return NULL;
+  }
+
   snprintf(full_path, sizeof(full_path), "%s/%s", "./allowed_directory/", filename);
-  remove(full_path);
+
+  if (realpath(full_path, resolved_path) == NULL) {
+    return NULL;
+  }
+
+  size_t base_len = strlen(resolved_base);
+  if (strncmp(resolved_path, resolved_base, base_len) != 0 || resolved_path[base_len] != '/') {
+    return NULL;
+  }
+
+  remove(resolved_path);
   return NULL;
 }
 
