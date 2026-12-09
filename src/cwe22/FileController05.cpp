@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <cstdio>
+#include <filesystem>
 #include <cstring>
 #include <unistd.h>
 #include <sys/socket.h>
@@ -13,7 +14,23 @@ const char* delete_file_5(const char* filename) {
   if(filename == NULL || strlen(filename) == 0) {
     return "Invalid filename (empty)";
   }
-  std::remove(filename);
+
+  // Restrict deletions to a specific base directory
+  const std::filesystem::path base_dir{"."};
+  std::error_code ec;
+  std::filesystem::path target = std::filesystem::weakly_canonical(std::filesystem::path(filename), ec);
+  std::filesystem::path base = std::filesystem::weakly_canonical(base_dir, ec);
+
+  if (ec || target.empty() || base.empty()) {
+    return "Invalid filename";
+  }
+
+  auto mismatch = std::mismatch(base.begin(), base.end(), target.begin(), target.end());
+  if (mismatch.first != base.end() || mismatch.second == target.end()) {
+    return "Invalid filename (outside base directory)";
+  }
+
+  std::remove(target.c_str());
   return NULL;
 }
 
