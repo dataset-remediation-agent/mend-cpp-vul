@@ -10,10 +10,24 @@
 #define PORT 9090
 
 const char* delete_file_5(const char* filename) {
-  if(filename == NULL || strlen(filename) == 0) {
+  if (filename == NULL || strlen(filename) == 0) {
     return "Invalid filename (empty)";
   }
-  std::remove(filename);
+
+  // Only allow deletion of files within the fixed allowed_directory by using
+  // just the basename part of the provided path.
+  std::string name(filename);
+  size_t pos = name.find_last_of("/\\");
+  if (pos != std::string::npos) {
+    name = name.substr(pos + 1);
+  }
+
+  if (name.empty() || name == "." || name == "..") {
+    return "Invalid filename (empty)";
+  }
+
+  std::string full_path = std::string("./allowed_directory/") + name;
+  std::remove(full_path.c_str());
   return NULL;
 }
 
