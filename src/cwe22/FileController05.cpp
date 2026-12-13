@@ -2,6 +2,9 @@
 #include <string>
 #include <cstdio>
 #include <cstring>
+#include <algorithm>
+#include <filesystem>
+#include <system_error>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
@@ -13,7 +16,31 @@ const char* delete_file_5(const char* filename) {
   if(filename == NULL || strlen(filename) == 0) {
     return "Invalid filename (empty)";
   }
-  std::remove(filename);
+  namespace fs = std::filesystem;
+  std::error_code error;
+  const auto base = fs::canonical("./allowed_directory", error);
+  if (error) {
+    return "Invalid filename (deletion directory unavailable)";
+  }
+
+  const fs::path requested(filename);
+  const auto name = requested.filename();
+  if (name.empty() || name == "." || name == "..") {
+    return "Invalid filename (expected a file or directory name)";
+  }
+
+  // Resolve parent symlinks, but remove a final symlink itself, not its target.
+  const auto parent = fs::canonical(requested.has_parent_path() ? requested.parent_path() : fs::path("."), error);
+  if (error) {
+    return "Invalid filename (parent directory unavailable)";
+  }
+  const auto target = parent / name;
+  const auto match = std::mismatch(base.begin(), base.end(), target.begin(), target.end());
+  if (match.first != base.end() || match.second == target.end()) {
+    return "Invalid filename (outside deletion directory)";
+  }
+
+  std::remove(target.c_str());
   return NULL;
 }
 
